@@ -120,6 +120,10 @@ details > table { width: calc(100% - 2rem); margin-bottom: 1rem; }
 .empty-state { padding: 2rem 1rem; color: var(--muted-foreground); text-align: center; }
 .track-pagination { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: 1rem 0; }
 .track-pagination [aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.track-table td[data-label="File"] span { display: block; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track-table .track-actions { margin: 0; border: 0; background: transparent; }
+.track-table .track-actions > summary { display: inline-flex; min-height: 2rem; padding: .2rem .55rem; font-weight: 500; }
+.track-table .track-actions > .action-buttons { max-width: 22rem; margin: .35rem 0 0; }
 
 @media (max-width: 900px) {
   :root { --app-sidebar-width: 13rem; }

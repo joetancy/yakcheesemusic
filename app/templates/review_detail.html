@@ -32,7 +32,7 @@
 {% else %}<button class="btn" onclick="useCand({{ c.id }},this)">Use this candidate</button> <button class="btn" data-variant="outline" onclick="reject({{ c.id }},this)">Reject</button>{% endif %}</div></td>
 </tr>{% else %}<tr><td colspan="7">No candidates yet — hit Search again.</td></tr>{% endfor %}
 </tbody></table></div>
-{% if shown_usable < total_usable %}<p><a class="btn" href="/review/{{ track.id }}?shown={{ shown_usable + 10 }}">Show 10 more ({{ total_usable - shown_usable }} remaining)</a></p>{% endif %}
+{% if shown_usable < total_usable %}<p><a class="btn" data-variant="secondary" href="/review/{{ track.id }}?shown={{ shown_usable + 10 }}">Show 10 more ({{ total_usable - shown_usable }} remaining)</a></p>{% endif %}
 <script>
 const TID = {{ track.id }};
 const sourceTabs=[...document.querySelectorAll('[data-provider-filter]')];

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,6 +34,17 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 def _now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _playlist_display_title(title: str | None, artist: str | None) -> str:
+    title = (title or "").strip()
+    artist = (artist or "").strip()
+    if not title or not artist:
+        return title
+    match = re.match(
+        rf"^{re.escape(artist)}\s*[-–—:|]\s*(.+)$", title, re.IGNORECASE
+    )
+    return match.group(1).strip() if match else title
 
 
 @asynccontextmanager
@@ -209,6 +221,16 @@ def playlist_detail(
         .scalars()
         .all()
     )
+    for membership in memberships:
+        display_artist = membership.source_artist or (
+            membership.track.artist if membership.track else ""
+        )
+        membership.display_artist = display_artist
+        membership.display_title = _playlist_display_title(
+            membership.source_title
+            or (membership.track.title if membership.track else ""),
+            display_artist,
+        )
     import os
     from app.sync.m3u import m3u_path
     from app.sync.library import playlist_usage, human_size
