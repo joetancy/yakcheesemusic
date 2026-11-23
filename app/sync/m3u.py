@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Playlist, PlaylistTrack
-from app.sync.library import sanitize
+from app.sync.library import resolve_casefold_path, sanitize
 
 log = logging.getLogger("yakcheesemusic")
 
@@ -84,15 +84,31 @@ def generate_m3u(
     lines = [HEADER, f"#PLAYLIST:{playlist.name}"]
     included = 0
     missing = 0
+    repaired_paths = 0
     for m in members:
         t = m.track
-        if not t or not t.local_path or not os.path.exists(t.local_path):
+        if not t or not t.local_path:
             missing += 1
             continue
+        local_path = t.local_path
+        if not os.path.exists(local_path):
+            actual_path = resolve_casefold_path(local_path)
+            if actual_path is None or not actual_path.is_file():
+                missing += 1
+                log.warning(
+                    "playlist=%s track=%s m3u skipped missing path=%s",
+                    playlist.name,
+                    t.id,
+                    local_path,
+                )
+                continue
+            local_path = str(actual_path)
+            t.local_path = local_path
+            repaired_paths += 1
         artist = t.artist or m.source_artist
         title = t.title or m.source_title
         secs = int(t.duration_ms // 1000) if t.duration_ms else -1
-        rel = os.path.relpath(t.local_path, playlist_dir)
+        rel = os.path.relpath(local_path, playlist_dir)
         lines.append(f"#EXTINF:{secs},{_display(artist, title)}")
         lines.append(rel)
         included += 1
@@ -100,11 +116,14 @@ def generate_m3u(
     tmp = dest.with_suffix(".m3u.tmp")
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     os.replace(tmp, dest)
+    if repaired_paths:
+        db.commit()
     log.info(
-        "playlist=%s m3u=%s included=%s missing=%s",
+        "playlist=%s m3u=%s included=%s missing=%s repaired_paths=%s",
         playlist.name,
         dest,
         included,
         missing,
+        repaired_paths,
     )
     return {"path": str(dest), "included": included, "missing": missing}

@@ -86,6 +86,33 @@ def consolidate_album_folders(root: Path, artist: str, album: str) -> tuple[str,
     return artist, album
 
 
+def resolve_casefold_path(path: str) -> Path | None:
+    """Resolve an existing path when one or more components differ by case."""
+    candidate = Path(path)
+    if candidate.exists():
+        return candidate
+
+    parts = candidate.parts
+    current = Path(parts[0]) if candidate.is_absolute() else Path()
+    remaining = parts[1:] if candidate.is_absolute() else parts
+    for part in remaining:
+        exact = current / part
+        if exact.exists():
+            current = exact
+            continue
+        try:
+            matches = sorted(
+                (child for child in current.iterdir() if child.name.casefold() == part.casefold()),
+                key=lambda child: (child.name.casefold(), child.name),
+            )
+        except OSError:
+            return None
+        if not matches:
+            return None
+        current = matches[0]
+    return current if current.exists() else None
+
+
 def place_file(src: Path, dest: Path) -> Path:
     """Move download into library, renaming on collision. Never overwrite."""
     dest.parent.mkdir(parents=True, exist_ok=True)
