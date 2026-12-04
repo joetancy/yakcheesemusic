@@ -117,11 +117,27 @@ class FlacMusicDownloader(DownloaderBase):
         try:
             _, page = _open_site(browser)
             results = []
+            platform_errors = []
             for platform, _ in PLATFORMS:
-                for item in _search_page(page, keyword, platform):
+                try:
+                    items = _search_page(page, keyword, platform)
+                except Exception as exc:
+                    platform_errors.append(f"{platform}: {exc}")
+                    log.warning(
+                        "FLAC Music platform search failed platform=%s error=%s",
+                        platform,
+                        exc,
+                    )
+                    continue
+                for item in items:
                     result = _to_result(item, platform)
                     if result:
                         results.append(result)
+            if not results and platform_errors:
+                raise RuntimeError(
+                    "FLAC Music search failed on all platforms: "
+                    + "; ".join(platform_errors)
+                )
             return results[:20]
         finally:
             browser.close()
