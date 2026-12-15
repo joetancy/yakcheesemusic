@@ -66,8 +66,29 @@ def apply_replaygain(
             )
             ok += len(batch)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
-            log.warning("rsgain batch %s failed: %s", i // chunk, e)
-            failed.extend(batch)
+            log.warning(
+                "rsgain batch %s failed; retrying files individually: %s",
+                i // chunk,
+                e,
+            )
+            for path in batch:
+                try:
+                    subprocess.run(
+                        build_command([path], target_lufs),
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                        timeout=timeout_s,
+                    )
+                    ok += 1
+                except (
+                    subprocess.CalledProcessError,
+                    subprocess.TimeoutExpired,
+                ) as item_error:
+                    log.warning(
+                        "rsgain file failed path=%s error=%s", path, item_error
+                    )
+                    failed.append(path)
     return ok, failed
 
 
