@@ -45,7 +45,7 @@ Other env (see `compose.yaml`): `DATABASE_URL`, `MUSIC_DIR`, `TZ=Asia/Singapore`
   - `rescan` — delete unplayable (0-byte, corrupt) files, queue re-download
   - `dedup` — delete orphan files and sidecars (`.lrc` etc.), report byte-identical groups; `_Playlists` and referenced files are never touched
   - `quality-prune` — preview or delete measured lossy audio below 320 kbps and queue tracked songs for re-download; lossless and unclassified files are kept
-  - ReplayGain sweep (−14 LUFS, always rewrites tags), lossless→MP3 convert
+  - ReplayGain sweep (configured target, default −14 LUFS; applies the same track-gain target used for new downloads and conversions, rewrites tags without re-encoding), lossless→MP3 convert
 - **Players** — physical `.m3u` files per playlist under `/music/_Playlists`; files are stored world-readable so Navidrome/Jellyfin (uid 1000) can play root-written downloads.
 
 ## API sketch

@@ -124,6 +124,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
             "last_job": s["last_job"],
             "playlists": playlists,
             "music_dir": settings.music_dir,
+            "replaygain_target": settings.replaygain_target_lufs,
         },
     )
 

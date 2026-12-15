@@ -1,6 +1,8 @@
 from pydantic_settings import BaseSettings
 from functools import lru_cache
 
+DEFAULT_REPLAYGAIN_TARGET_LUFS = -14.0
+
 
 class Settings(BaseSettings):
     database_url: str = "sqlite:////app/data/yakcheesemusic.db"
@@ -15,7 +17,7 @@ class Settings(BaseSettings):
     # Sync defaults
     default_sync_schedule: str = "daily_0330"
     removed_track_policy: str = "keep"  # keep | archive | delete
-    replaygain_target_lufs: float = -14.0
+    replaygain_target_lufs: float = DEFAULT_REPLAYGAIN_TARGET_LUFS
     provider_priority: str = (
         "qobuz,tidal,deeper,deezer,apple,migu,qq,netease,kuwo,kugou"
     )

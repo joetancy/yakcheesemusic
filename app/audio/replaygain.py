@@ -11,6 +11,8 @@ import logging
 import os
 import subprocess
 
+from app.config import DEFAULT_REPLAYGAIN_TARGET_LUFS
+
 log = logging.getLogger("yakcheesemusic")
 
 SUPPORTED_EXTS = {
@@ -46,7 +48,7 @@ def build_command(paths: list[str], target_lufs: float) -> list[str]:
 
 def apply_replaygain(
     paths: list[str],
-    target_lufs: float = -14.0,
+    target_lufs: float = DEFAULT_REPLAYGAIN_TARGET_LUFS,
     chunk: int = 200,
     timeout_s: int = 1200,
 ) -> tuple[int, list[str]]:
@@ -69,7 +71,9 @@ def apply_replaygain(
     return ok, failed
 
 
-def apply_one(path: str, target_lufs: float = -14.0) -> bool:
+def apply_one(
+    path: str, target_lufs: float = DEFAULT_REPLAYGAIN_TARGET_LUFS
+) -> bool:
     ok, _ = apply_replaygain([path], target_lufs)
     return ok == 1
 

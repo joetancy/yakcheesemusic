@@ -36,7 +36,7 @@
 
 <details open data-remember="dash-library"><summary><svg class="ui-icon disclosure-icon" aria-hidden="true"><use href="/static/icons.svg#chevron-right"></use></svg>Library</summary>
 <div class="library-actions">
-<div class="card action-card"><header><strong>ReplayGain</strong><p>Normalize loudness across your library.</p></header><button class="btn" data-variant="outline" onclick="rgSweep(this)">Apply ReplayGain</button><span id="rg-result" class="action-result muted" role="status" aria-live="polite"></span></div>
+<div class="card action-card"><header><strong>ReplayGain</strong><p>Apply track gain tags at {{ replaygain_target }} LUFS across your library.</p></header><button class="btn" data-variant="outline" onclick="rgSweep(this)">Apply ReplayGain</button><span id="rg-result" class="action-result muted" role="status" aria-live="polite"></span></div>
 <div class="card action-card"><header><strong>Check files</strong><p>Find unplayable files and queue replacements.</p></header><div class="action-buttons"><button class="btn" data-variant="destructive" onclick="rescan(true,this)">Rescan &amp; remove</button><button class="btn" data-variant="outline" onclick="rescan(false,this)">Preview file check</button></div><span id="rescan-result" class="action-result muted" role="status" aria-live="polite"></span></div>
 <div class="card action-card"><header><strong>Find duplicates</strong><p>Identify duplicate or orphaned files.</p></header><div class="action-buttons"><button class="btn" data-variant="destructive" onclick="dedup(true,this)">Remove files</button><button class="btn" data-variant="outline" onclick="dedup(false,this)">Preview duplicates</button></div><span id="dedup-result" class="action-result muted" role="status" aria-live="polite"></span></div>
 <div class="card action-card"><header><strong>Quality floor</strong><p>Keep lossless audio and lossy files measured at 320 kbps or higher.</p></header><div class="action-buttons"><button class="btn" data-variant="destructive" onclick="qualityPrune(true,this)">Prune below 320 kbps</button><button class="btn" data-variant="outline" onclick="qualityPrune(false,this)">Preview low quality</button></div><span id="quality-prune-result" class="action-result muted" role="status" aria-live="polite"></span></div>
@@ -52,8 +52,9 @@
 <p class="muted">Music dir: {{ music_dir }}</p>
 <script>
 function esc(s){ return (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const REPLAYGAIN_TARGET_LUFS = {{ replaygain_target|tojson }};
 async function rgSweep(btn){
-  if(!confirm('Tag the whole library with ReplayGain at −14 LUFS? Existing ReplayGain tags are overwritten.')) return;
+  if(!confirm(`Tag the whole library with ReplayGain at ${REPLAYGAIN_TARGET_LUFS} LUFS? Existing ReplayGain tags are overwritten.`)) return;
   const el=document.getElementById('rg-result');setFeedback(el,'Starting ReplayGain…','loading');setBusy(btn,true,'Starting…');
   try{trackJob(await readResponse(await fetch('/api/replaygain',{method:'POST'})),'rg-result',null,btn);}
   catch(e){setFeedback(el,`Could not start ReplayGain: ${e.message}`,'error');setBusy(btn,false);}
