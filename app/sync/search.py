@@ -120,32 +120,6 @@ def search_all_candidates(
             )
         )
 
-    # Credential-backed providers are still first-class sources; they simply
-    # stay out of the pool until configured and enabled.
-    if "qobuz" in enabled_sources:
-        from app.downloaders.streamrip_qobuz import QobuzDownloader, configured
-
-        if configured():
-            searches.append(
-                (
-                    "qobuz",
-                    lambda: _search_downloader(
-                        QobuzDownloader, track, auto, conditional, review, query
-                    ),
-                )
-            )
-    if "deezer" in enabled_sources:
-        from app.downloaders.streamrip_deezer import DeezerDownloader, configured
-
-        if configured():
-            searches.append(
-                (
-                    "deezer",
-                    lambda: _search_downloader(
-                        DeezerDownloader, track, auto, conditional, review, query
-                    ),
-                )
-            )
     if "flac_music" in enabled_sources:
         from app.downloaders.flac_music import FlacMusicDownloader
 

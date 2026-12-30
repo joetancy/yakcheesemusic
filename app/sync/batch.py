@@ -97,7 +97,7 @@ def search_one(session_factory, track_id: int) -> tuple[str, int, list[int]]:
             auto, conditional, review = get_thresholds(db)
             enabled_sources = {
                 source
-                for source in ("slskd", "musicdl", "qobuz", "deezer", "flac_music")
+                for source in ("slskd", "musicdl", "flac_music")
                 if source_enabled(db, source)
             }
             ranked = search_all_candidates(

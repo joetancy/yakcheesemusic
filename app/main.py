@@ -104,6 +104,7 @@ def health():
 @app.get("/", response_class=HTMLResponse)
 def dashboard(request: Request, db: Session = Depends(get_db)):
     from app.api.sync import build_stats
+    from app.db.settings_store import get_float
 
     s = build_stats(db)
     playlists = db.execute(select(Playlist).limit(50)).scalars().all()
@@ -124,7 +125,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
             "last_job": s["last_job"],
             "playlists": playlists,
             "music_dir": settings.music_dir,
-            "replaygain_target": settings.replaygain_target_lufs,
+            "replaygain_target": get_float(db, "replaygain_target_lufs"),
         },
     )
 
@@ -174,12 +175,8 @@ def settings_page(request: Request, db: Session = Depends(get_db)):
             "source_slskd_enabled": settings_store.source_enabled(db, "slskd"),
             "source_musicdl_enabled": settings_store.source_enabled(db, "musicdl"),
             "source_flac_music_enabled": settings_store.source_enabled(db, "flac_music"),
-            "source_qobuz_enabled": settings_store.source_enabled(db, "qobuz"),
-            "source_deezer_enabled": settings_store.source_enabled(db, "deezer"),
-            "qobuz_configured": bool(settings.qobuz_email and settings.qobuz_password),
-            "deezer_configured": bool(settings.deezer_arl),
             "music_dir": settings.music_dir,
-            "replaygain_target": settings.replaygain_target_lufs,
+            "replaygain_target": settings_store.get_float(db, "replaygain_target_lufs"),
             "removed_policy": settings.removed_track_policy,
             "tz": settings.tz,
         },
@@ -256,10 +253,6 @@ def playlist_detail(
             "source_slskd_enabled": source_enabled(db, "slskd"),
             "source_musicdl_enabled": source_enabled(db, "musicdl"),
             "source_flac_music_enabled": source_enabled(db, "flac_music"),
-            "source_qobuz_enabled": source_enabled(db, "qobuz"),
-            "source_deezer_enabled": source_enabled(db, "deezer"),
-            "qobuz_configured": bool(settings.qobuz_email and settings.qobuz_password),
-            "deezer_configured": bool(settings.deezer_arl),
         },
     )
 
@@ -355,9 +348,5 @@ def review_detail(
             "source_slskd_enabled": source_enabled(db, "slskd"),
             "source_musicdl_enabled": source_enabled(db, "musicdl"),
             "source_flac_music_enabled": source_enabled(db, "flac_music"),
-            "source_qobuz_enabled": source_enabled(db, "qobuz"),
-            "source_deezer_enabled": source_enabled(db, "deezer"),
-            "qobuz_configured": bool(settings.qobuz_email and settings.qobuz_password),
-            "deezer_configured": bool(settings.deezer_arl),
         },
     )

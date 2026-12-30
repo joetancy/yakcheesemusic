@@ -11,12 +11,11 @@ KEYS = (
     "match_auto",
     "match_conditional",
     "match_review",
+    "replaygain_target_lufs",
     "preferred_format",
     "source_slskd_enabled",
     "source_musicdl_enabled",
     "source_flac_music_enabled",
-    "source_qobuz_enabled",
-    "source_deezer_enabled",
 )
 
 
@@ -70,8 +69,6 @@ def validate(key: str, value: str, current: dict) -> float | str:
         "source_slskd_enabled",
         "source_musicdl_enabled",
         "source_flac_music_enabled",
-        "source_qobuz_enabled",
-        "source_deezer_enabled",
     ):
         if isinstance(value, bool):
             return value
@@ -85,6 +82,10 @@ def validate(key: str, value: str, current: dict) -> float | str:
         v = float(value)
     except (TypeError, ValueError):
         raise ValueError(f"{key} must be a number")
+    if key == "replaygain_target_lufs":
+        if not -30 <= v <= -5:
+            raise ValueError("replaygain_target_lufs must be between -30 and -5 LUFS")
+        return v
     if not 0 <= v <= 100:
         raise ValueError(f"{key} must be between 0 and 100")
     auto = float(current.get("match_auto", 90))

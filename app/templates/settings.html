@@ -4,14 +4,18 @@
 {% block content %}
 <h1>Settings</h1>
 <details open data-remember="set-sources"><summary><svg class="ui-icon disclosure-icon" aria-hidden="true"><use href="/static/icons.svg#chevron-right"></use></svg>Search sources</summary>
-<p class="muted">Sync searches every enabled, configured provider and scores the combined results. The strongest match downloads when it meets the confidence threshold; close competitors go to review. Set provider credentials in the container environment where required.</p>
+<p class="muted">Sync searches every enabled provider and scores the combined results. The strongest match downloads when it meets the confidence threshold; close competitors go to review.</p>
 <form class="settings-form" onsubmit="return saveSources(event)">
 <div class="field"><label for="source-slskd">Soulseek (slskd)</label><input class="input" type="checkbox" role="switch" id="source-slskd" {% if source_slskd_enabled %}checked{% endif %}></div>
 <div class="field"><label for="source-musicdl">Musicdl (QQ Music and NetEase)</label><input class="input" type="checkbox" role="switch" id="source-musicdl" {% if source_musicdl_enabled %}checked{% endif %}></div>
 <div class="field"><label for="source-flac-music">FLAC Music (Kuwo and NetEase)</label><input class="input" type="checkbox" role="switch" id="source-flac-music" {% if source_flac_music_enabled %}checked{% endif %}></div>
-<div class="field"><label for="source-qobuz">Qobuz{% if not qobuz_configured %} (credentials not configured){% endif %}</label><input class="input" type="checkbox" role="switch" id="source-qobuz" {% if source_qobuz_enabled %}checked{% endif %}></div>
-<div class="field"><label for="source-deezer">Deezer{% if not deezer_configured %} (credentials not configured){% endif %}</label><input class="input" type="checkbox" role="switch" id="source-deezer" {% if source_deezer_enabled %}checked{% endif %}></div>
 <div class="form-actions"><button class="btn" type="submit">Save search sources</button><span id="sources-result" class="status-message" role="status" aria-live="polite"></span></div>
+</form></details>
+<details open data-remember="set-replaygain"><summary><svg class="ui-icon disclosure-icon" aria-hidden="true"><use href="/static/icons.svg#chevron-right"></use></svg>ReplayGain</summary>
+<p class="muted">Track gain target applied to new downloads, conversions, and full-library sweeps. Choose a value from −30 to −5 LUFS.</p>
+<form class="settings-form" onsubmit="return saveReplaygain(event)">
+<div role="group" class="field"><label for="replaygain_target_lufs">Target loudness (LUFS)</label><input class="input" id="replaygain_target_lufs" type="number" min="-30" max="-5" step="0.1" required value="{{ replaygain_target }}"></div>
+<div class="form-actions"><button class="btn" type="submit">Save ReplayGain target</button><span id="replaygain-result" class="status-message" role="status" aria-live="polite"></span></div>
 </form></details>
 <details open data-remember="set-match"><summary><svg class="ui-icon disclosure-icon" aria-hidden="true"><use href="/static/icons.svg#chevron-right"></use></svg>Match confidence</summary>
 <p class="muted">Global gates applied to every search. Score ≥ auto → download.
@@ -41,7 +45,7 @@ Score ≥ review → needs review, else rejected.</p>
 <tr><td data-label="Removed-track policy">{{ removed_policy }}</td></tr>
 <tr><td data-label="Timezone">{{ tz }}</td></tr>
 </table>
-<p class="muted">Installation values come from container environment.</p>
+<p class="muted">The ReplayGain target defaults from the container environment and uses the saved Settings value when set.</p>
 </details>
 <script>
 async function saveSources(e){
@@ -49,7 +53,7 @@ async function saveSources(e){
   const el=document.getElementById('sources-result'),button=e.currentTarget.querySelector('[type="submit"]');
   setFeedback(el,'Saving search sources…','loading');setBusy(button,true,'Saving…');
   try{
-    await readResponse(await fetch('/api/settings',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({source_slskd_enabled:document.getElementById('source-slskd').checked,source_musicdl_enabled:document.getElementById('source-musicdl').checked,source_flac_music_enabled:document.getElementById('source-flac-music').checked,source_qobuz_enabled:document.getElementById('source-qobuz').checked,source_deezer_enabled:document.getElementById('source-deezer').checked})}));
+    await readResponse(await fetch('/api/settings',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({source_slskd_enabled:document.getElementById('source-slskd').checked,source_musicdl_enabled:document.getElementById('source-musicdl').checked,source_flac_music_enabled:document.getElementById('source-flac-music').checked})}));
     setFeedback(el,'Search sources saved.','success');
   }catch(err){setFeedback(el,`Could not save search sources: ${err.message}`,'error');}
   finally{setBusy(button,false);}
@@ -68,6 +72,17 @@ async function saveSettings(e){
     await readResponse(await fetch('/api/settings', {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}));
     setFeedback(el,'Confidence thresholds saved.','success');
   }catch(err){ setFeedback(el,`Could not save thresholds: ${err.message}`,'error'); }
+  finally{setBusy(button,false);}
+  return false;
+}
+async function saveReplaygain(e){
+  e.preventDefault();
+  const el=document.getElementById('replaygain-result'),button=e.currentTarget.querySelector('[type="submit"]');
+  setFeedback(el,'Saving ReplayGain target…','loading');setBusy(button,true,'Saving…');
+  try{
+    await readResponse(await fetch('/api/settings',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({replaygain_target_lufs:parseFloat(document.getElementById('replaygain_target_lufs').value)})}));
+    setFeedback(el,'ReplayGain target saved. New downloads and conversions will use it; run Apply ReplayGain to retag the existing library.','success');
+  }catch(err){setFeedback(el,`Could not save ReplayGain target: ${err.message}`,'error');}
   finally{setBusy(button,false);}
   return false;
 }

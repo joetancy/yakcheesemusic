@@ -10,14 +10,6 @@ log = logging.getLogger("yakcheesemusic")
 def _downloader_for(provider: str | None):
     """Pick the downloader backend for a candidate's provider."""
     prov = (provider or "").lower()
-    if prov == "qobuz":
-        from app.downloaders.streamrip_qobuz import QobuzDownloader
-
-        return QobuzDownloader()
-    if prov == "deezer":
-        from app.downloaders.streamrip_deezer import DeezerDownloader
-
-        return DeezerDownloader()
     if prov == "musicdl":
         from app.downloaders.musicdl import MusicdlDownloader
 
@@ -35,8 +27,6 @@ def _downloader_for(provider: str | None):
 
 def _source_url(provider: str | None, provider_track_id: str) -> str:
     prov = (provider or "").lower()
-    if prov in ("qobuz", "deezer"):
-        return f"{prov}://{provider_track_id}"
     if prov == "musicdl":
         return f"musicdl://{provider_track_id}"
     if prov == "flac_music":
@@ -67,8 +57,6 @@ def download_track_worker(track_id: int, candidate_ids: list[int]) -> None:
                 "soulseek": "slskd",
                 "musicdl": "musicdl",
                 "flac_music": "flac_music",
-                "qobuz": "qobuz",
-                "deezer": "deezer",
             }.get(cand.provider)
             if source and not source_enabled(db, source):
                 log.info("candidate %s skipped: %s disabled", candidate_id, source)
@@ -88,7 +76,7 @@ def download_track_worker(track_id: int, candidate_ids: list[int]) -> None:
                 prov = (cand.provider or "").lower()
                 dest = (
                     f"/downloads/{prov}-{track_id}"
-                    if prov in ("qobuz", "deezer", "musicdl", "flac_music")
+                    if prov in ("musicdl", "flac_music")
                     else "/downloads"
                 )
                 tmp = Path(_downloader_for(cand.provider).download(result, dest))
@@ -197,8 +185,9 @@ def download_track_worker(track_id: int, candidate_ids: list[int]) -> None:
                 log.warning("probe failed for %s: %s", final, e)
             try:  # track gain at target LUFS on the FINAL file, tags only
                 from app.audio.replaygain import apply_one
+                from app.db.settings_store import get_float
 
-                if not apply_one(str(final), get_settings().replaygain_target_lufs):
+                if not apply_one(str(final), get_float(db, "replaygain_target_lufs")):
                     log.warning("replaygain failed for %s", final)
             except Exception as e:
                 log.warning("replaygain error for %s: %s", final, e)

@@ -11,7 +11,7 @@ artwork + ReplayGain (-14 LUFS) → local library.
 
 One downloaded track may belong to many playlists (`playlist_tracks`).
 
-Download providers: Soulseek, Musicdl, Qobuz, Deezer, and FLAC Music. The
+Download providers: Soulseek, Musicdl, and FLAC Music. The
 highest-scoring candidate is selected; higher quality breaks near-ties.
 
 Match weights: title 35 / artist 30 / album 15 / duration 15 / ISRC 5,

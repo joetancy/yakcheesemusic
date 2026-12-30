@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     removed_track_policy: str = "keep"  # keep | archive | delete
     replaygain_target_lufs: float = DEFAULT_REPLAYGAIN_TARGET_LUFS
     provider_priority: str = (
-        "qobuz,tidal,deeper,deezer,apple,migu,qq,netease,kuwo,kugou"
+        "tidal,deeper,apple,migu,qq,netease,kuwo,kugou"
     )
 
     # Spotify Web API (optional; without these, import falls back to the
@@ -38,8 +38,6 @@ class Settings(BaseSettings):
     source_slskd_enabled: bool = True
     source_musicdl_enabled: bool = True
     source_flac_music_enabled: bool = False
-    source_qobuz_enabled: bool = True
-    source_deezer_enabled: bool = True
 
     # slskd (Soulseek) provider
     slskd_url: str = "http://slskd:5030"
@@ -47,16 +45,6 @@ class Settings(BaseSettings):
     slskd_search_timeout_s: int = 45
     slskd_download_timeout_s: int = 1800
 
-    # StreamRip/Qobuz provider credentials; search requires these values.
-    qobuz_email: str = ""
-    qobuz_password: str = ""
-    qobuz_quality: int = 2  # 1=320 MP3, 2=CD 16/44.1, 3=24/<=96, 4=24/>=96
-    qobuz_max_per_run: int = 25
-
-    # StreamRip/Deezer provider credentials (premium arl cookie).
-    deezer_arl: str = ""
-    deezer_quality: int = 2  # 0=128k, 1=320k, 2=CD 16/44.1 (paid)
-    deezer_max_per_run: int = 25
 
     # FLAC Music uses browser-driven search and download controls.
     flac_music_max_per_run: int = 25

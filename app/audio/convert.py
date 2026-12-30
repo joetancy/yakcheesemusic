@@ -97,6 +97,7 @@ def run_library_convert(session_factory, job_id: int) -> None:
     from app.db.models import Playlist, Track
     from app.audio.probe import probe_audio
     from app.audio.replaygain import apply_one
+    from app.db.settings_store import get_float
     from sqlalchemy import select
 
     s = get_settings()
@@ -128,7 +129,7 @@ def run_library_convert(session_factory, job_id: int) -> None:
                 t.format = "mp3"
                 for k, v in probe_audio(new_path).items():
                     setattr(t, {"bitrate_kbps": "bitrate"}.get(k, k), v)
-                apply_one(new_path, s.replaygain_target_lufs)
+                apply_one(new_path, get_float(db, "replaygain_target_lufs"))
                 db.commit()
                 ok += 1
             except Exception as e:

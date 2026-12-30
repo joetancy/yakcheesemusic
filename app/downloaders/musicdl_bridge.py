@@ -1,4 +1,4 @@
-"""Run musicdl separately so its dependencies do not conflict with streamrip."""
+"""Run musicdl separately to keep its dependencies isolated."""
 
 import contextlib
 import json

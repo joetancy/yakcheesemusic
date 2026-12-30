@@ -52,6 +52,7 @@ def replaygain_sweep(db: Session = Depends(get_db)):
     """Tag the whole library at the configured LUFS target (background job)."""
     import threading
     from app.config import get_settings
+    from app.db.settings_store import get_float
     from app.db.database import SessionLocal
     from app.audio.replaygain import run_library_sweep
 
@@ -74,16 +75,17 @@ def replaygain_sweep(db: Session = Depends(get_db)):
             detail=f"ReplayGain sweep already running (job {running.id})",
         )
     s = get_settings()
+    target_lufs = get_float(db, "replaygain_target_lufs")
     job = SyncJob(playlist_id=None, status="running")
     db.add(job)
     db.commit()
     db.refresh(job)
     threading.Thread(
         target=run_library_sweep,
-        args=(SessionLocal, job.id, s.music_dir, s.replaygain_target_lufs),
+        args=(SessionLocal, job.id, s.music_dir, target_lufs),
         daemon=True,
     ).start()
-    return {"ok": True, "job_id": job.id, "target_lufs": s.replaygain_target_lufs}
+    return {"ok": True, "job_id": job.id, "target_lufs": target_lufs}
 
 
 @router.post("/api/library/convert")

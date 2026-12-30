@@ -14,7 +14,7 @@ def get_settings_route(db: Session = Depends(get_db)):
     return {
         "music_dir": s.music_dir,
         "provider_priority": s.provider_priority,
-        "replaygain_target_lufs": s.replaygain_target_lufs,
+        "replaygain_target_lufs": settings_store.get_float(db, "replaygain_target_lufs"),
         "removed_track_policy": s.removed_track_policy,
         "default_sync_schedule": s.default_sync_schedule,
         "tz": s.tz,
@@ -25,10 +25,6 @@ def get_settings_route(db: Session = Depends(get_db)):
         "source_slskd_enabled": settings_store.source_enabled(db, "slskd"),
         "source_musicdl_enabled": settings_store.source_enabled(db, "musicdl"),
         "source_flac_music_enabled": settings_store.source_enabled(db, "flac_music"),
-        "source_qobuz_enabled": settings_store.source_enabled(db, "qobuz"),
-        "source_deezer_enabled": settings_store.source_enabled(db, "deezer"),
-        "qobuz_configured": bool(s.qobuz_email and s.qobuz_password),
-        "deezer_configured": bool(s.deezer_arl),
     }
 
 
